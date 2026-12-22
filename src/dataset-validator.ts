@@ -16,6 +16,7 @@ export class DatasetValidator {
     if (annotation.qualityScore < 0 || annotation.qualityScore > 100) {
       throw new Error("Invalid quality score: must be between 0 and 100");
     }
+    // Boundary: a score of 0 is valid input but fails the default 85 threshold.
     return annotation.qualityScore >= minScore;
   }
 }
