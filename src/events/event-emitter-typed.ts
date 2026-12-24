@@ -4,6 +4,9 @@ export class TypedEventBus<EventMap extends Record<string, any>> {
   private handlers: Map<keyof EventMap, Set<EventHandler<any>>> = new Map();
 
   public on<K extends keyof EventMap>(event: K, handler: EventHandler<EventMap[K]>): void {
+    if (typeof handler !== "function") {
+      throw new TypeError("TypedEventBus.on requires a function handler");
+    }
     if (!this.handlers.has(event)) {
       this.handlers.set(event, new Set());
     }
@@ -13,7 +16,9 @@ export class TypedEventBus<EventMap extends Record<string, any>> {
   public async emit<K extends keyof EventMap>(event: K, data: EventMap[K]): Promise<void> {
     const set = this.handlers.get(event);
     if (!set) return;
-    const promises = Array.from(set).map(h => Promise.resolve(h(data)));
+    const promises = Array.from(set)
+      .filter(h => typeof h === "function")
+      .map(h => Promise.resolve(h(data)));
     await Promise.allSettled(promises);
   }
 }
