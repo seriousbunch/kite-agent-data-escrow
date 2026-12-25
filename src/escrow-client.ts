@@ -10,6 +10,11 @@ export class KiteAgentDataEscrowClient {
   }
 
   public canReleaseEscrow(annotation: TaskAnnotation, threshold: number): boolean {
+    // Guard against out-of-range thresholds; quality scores are bounded to 0-100.
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 100) {
+      return false;
+    }
+
     return this.validator.validateQuality(annotation, threshold);
   }
 }
