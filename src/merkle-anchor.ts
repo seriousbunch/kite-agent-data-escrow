@@ -23,9 +23,17 @@ export class DatasetMerkleAnchor {
     }
   }
 
+  private sha256Hex(input: string): string {
+    return createHash("sha256").update(input).digest("hex");
+  }
+
+  private hashLeafPair(left: string, right: string): string {
+    return this.sha256Hex(left + right);
+  }
+
   public hashChunk(chunk: DatasetChunk): string {
     const raw = `${chunk.chunkIndex}:${chunk.dataHash.toLowerCase()}:${chunk.byteSize}:${chunk.provider.toLowerCase()}`;
-    return createHash("sha256").update(raw).digest("hex");
+    return this.sha256Hex(raw);
   }
 
   public addChunk(chunk: DatasetChunk): number {
@@ -44,16 +52,9 @@ export class DatasetMerkleAnchor {
     while (layer.length > 1) {
       const nextLayer: string[] = [];
       for (let i = 0; i < layer.length; i += 2) {
-        if (i + 1 < layer.length) {
-          const combined = layer[i] + layer[i + 1];
-          const hash = createHash("sha256").update(combined).digest("hex");
-          nextLayer.push(hash);
-        } else {
-          // Odd leaf duplication
-          const combined = layer[i] + layer[i];
-          const hash = createHash("sha256").update(combined).digest("hex");
-          nextLayer.push(hash);
-        }
+        // Odd leaf duplication: pair the last leaf with itself
+        const right = i + 1 < layer.length ? layer[i + 1] : layer[i];
+        nextLayer.push(this.hashLeafPair(layer[i], right));
       }
       layer = nextLayer;
     }
