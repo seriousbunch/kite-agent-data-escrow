@@ -14,6 +14,13 @@ export interface MerkleVerificationResult {
   computedRoot: string;
 }
 
+const EMPTY_MERKLE_ROOT =
+  "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+function normalizeHash(value: string): string {
+  return value.toLowerCase();
+}
+
 export class DatasetMerkleAnchor {
   private leaves: string[] = [];
 
@@ -32,7 +39,7 @@ export class DatasetMerkleAnchor {
   }
 
   public hashChunk(chunk: DatasetChunk): string {
-    const raw = `${chunk.chunkIndex}:${chunk.dataHash.toLowerCase()}:${chunk.byteSize}:${chunk.provider.toLowerCase()}`;
+    const raw = `${chunk.chunkIndex}:${normalizeHash(chunk.dataHash)}:${chunk.byteSize}:${normalizeHash(chunk.provider)}`;
     return this.sha256Hex(raw);
   }
 
@@ -44,7 +51,7 @@ export class DatasetMerkleAnchor {
 
   public computeMerkleRoot(): string {
     if (this.leaves.length === 0) {
-      return "0x0000000000000000000000000000000000000000000000000000000000000000";
+      return EMPTY_MERKLE_ROOT;
     }
 
     let layer = [...this.leaves];
@@ -71,7 +78,7 @@ export class DatasetMerkleAnchor {
     return {
       root: expectedRoot,
       leafCount: this.leaves.length,
-      isValid: computedRoot.toLowerCase() === expectedRoot.toLowerCase(),
+      isValid: normalizeHash(computedRoot) === normalizeHash(expectedRoot),
       computedRoot
     };
   }
