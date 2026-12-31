@@ -53,4 +53,19 @@ describe("RevenueShareCalculator Test Suite", () => {
     assert.strictEqual(result.totalDistributedWei, 0n);
     assert.deepStrictEqual(result.allocations, []);
   });
+
+  it("assigns zero payout to an annotator with zero verified labels", () => {
+    const calculator = new RevenueShareCalculator(300); // 3% fee
+    const pool = 10_000n;
+
+    const result = calculator.calculatePayouts(pool, [
+      { annotator: "0x1111", labelsVerified: 0, qualityBonusBps: 0 },
+      { annotator: "0x2222", labelsVerified: 50, qualityBonusBps: 0 },
+    ]);
+
+    assert.strictEqual(result.platformFeeWei, 300n);
+    assert.strictEqual(result.totalDistributedWei, 9_700n);
+    assert.strictEqual(result.allocations[0].payoutWei, 0n);
+    assert.strictEqual(result.allocations[1].payoutWei, 9_700n);
+  });
 });
