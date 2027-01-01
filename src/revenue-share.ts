@@ -19,6 +19,9 @@ export class RevenueShareCalculator {
   private platformFeeBps: number;
 
   constructor(platformFeeBps: number = 300) { // 3.0% protocol treasury fee
+    if (!Number.isInteger(platformFeeBps) || platformFeeBps < 0 || platformFeeBps > 10000) {
+      throw new Error("Platform fee bps must be an integer between 0 and 10000");
+    }
     this.platformFeeBps = platformFeeBps;
   }
 
@@ -31,6 +34,18 @@ export class RevenueShareCalculator {
     }
     if (contributors.length === 0) {
       throw new Error("Contributors list cannot be empty");
+    }
+
+    for (const c of contributors) {
+      if (!Number.isInteger(c.labelsVerified) || c.labelsVerified < 0) {
+        throw new Error("Contributor labelsVerified must be a non-negative integer");
+      }
+      if (!Number.isInteger(c.qualityBonusBps) || c.qualityBonusBps < 0) {
+        throw new Error("Contributor qualityBonusBps must be a non-negative integer");
+      }
+      if (10000 + c.qualityBonusBps <= 0) {
+        throw new Error("Contributor effective weight multiplier must be positive");
+      }
     }
 
     const platformFeeWei = (totalPoolWei * BigInt(this.platformFeeBps)) / 10000n;
