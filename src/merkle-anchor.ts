@@ -38,7 +38,30 @@ export class DatasetMerkleAnchor {
     return this.sha256Hex(left + right);
   }
 
+  private validateChunk(chunk: DatasetChunk): void {
+    if (!Number.isInteger(chunk.chunkIndex) || chunk.chunkIndex < 0) {
+      throw new Error(
+        `Invalid chunkIndex: expected a non-negative integer, received ${chunk.chunkIndex}`
+      );
+    }
+
+    if (!Number.isInteger(chunk.byteSize) || chunk.byteSize <= 0) {
+      throw new Error(
+        `Invalid byteSize: expected a positive integer, received ${chunk.byteSize}`
+      );
+    }
+
+    if (typeof chunk.dataHash !== "string" || chunk.dataHash.trim().length === 0) {
+      throw new Error("Invalid dataHash: expected a non-empty string");
+    }
+
+    if (typeof chunk.provider !== "string" || chunk.provider.trim().length === 0) {
+      throw new Error("Invalid provider: expected a non-empty string");
+    }
+  }
+
   public hashChunk(chunk: DatasetChunk): string {
+    this.validateChunk(chunk);
     const raw = `${chunk.chunkIndex}:${normalizeHash(chunk.dataHash)}:${chunk.byteSize}:${normalizeHash(chunk.provider)}`;
     return this.sha256Hex(raw);
   }
